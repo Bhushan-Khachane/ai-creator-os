@@ -1,0 +1,17 @@
+{
+  "name": "creator-os-weekly-analytics",
+  "description": "Weekly analytics: Fetch metrics → Analyse → Propose experiments → Update brain → Send report",
+  "nodes": [
+    {"id": "1", "name": "Weekly Trigger", "type": "n8n-nodes-base.scheduleTrigger", "notes": "Every Monday 09:00 IST"},
+    {"id": "2", "name": "Fetch Instagram Insights", "type": "n8n-nodes-base.httpRequest", "notes": "Meta Graph API /insights"},
+    {"id": "3", "name": "Fetch Reddit Stats", "type": "n8n-nodes-base.httpRequest", "notes": "PRAW stats for tracked posts"},
+    {"id": "4", "name": "Load Internal Metrics", "type": "n8n-nodes-base.postgres", "notes": "SELECT from content_posts, fans, dm_conversations"},
+    {"id": "5", "name": "Analytics Agent", "type": "n8n-nodes-base.httpRequest", "notes": "POST to /agents/analytics with all metrics"},
+    {"id": "6", "name": "Write Learnings to Brain", "type": "n8n-nodes-base.postgres", "notes": "UPDATE creator_persona + INSERT experiments"},
+    {"id": "7", "name": "Send Telegram Report", "type": "n8n-nodes-base.telegram", "notes": "Weekly summary to operator channel"}
+  ],
+  "connections": {
+    "1": ["2", "3", "4"], "2": ["5"], "3": ["5"], "4": ["5"],
+    "5": ["6"], "6": ["7"]
+  }
+}

@@ -1,0 +1,11 @@
+# AI Creator OS dependencies
+praw>=7.7.0            # Reddit API
+requests>=2.31.0       # HTTP client
+psycopg2-binary>=2.9   # PostgreSQL
+redis>=5.0.0           # Redis queue and cache
+fastapi>=0.111.0       # Agent API server
+uvicorn>=0.30.0        # ASGI server
+pydantic>=2.7.0        # Data models
+python-telegram-bot>=21.0  # Operator dashboard
+aiohttp>=3.9.0         # Async HTTP
+python-dotenv>=1.0.0   # Environment management

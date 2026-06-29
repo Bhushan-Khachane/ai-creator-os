@@ -1,0 +1,18 @@
+{
+  "name": "creator-os-dm-handler",
+  "description": "DM pipeline: Inbound → Classify → CRM Lookup → Draft → Compliance → Send or Escalate",
+  "nodes": [
+    {"id": "1", "name": "Webhook: New DM", "type": "n8n-nodes-base.webhook", "notes": "Triggered by Instagram or Reddit DM webhook"},
+    {"id": "2", "name": "Load Fan CRM", "type": "n8n-nodes-base.postgres", "notes": "SELECT * FROM fans WHERE platform_user_id = $1"},
+    {"id": "3", "name": "Load DM History", "type": "n8n-nodes-base.redis", "notes": "GET fan:{platform}:{user_id}:ctx"},
+    {"id": "4", "name": "DM Concierge Agent", "type": "n8n-nodes-base.httpRequest", "notes": "POST to /agents/dm-concierge with fan context + message"},
+    {"id": "5", "name": "Compliance Gate", "type": "n8n-nodes-base.httpRequest", "notes": "POST reply draft to /agents/compliance-risk"},
+    {"id": "6", "name": "Escalation: Telegram", "type": "n8n-nodes-base.telegram", "notes": "Alert operator if escalate=true or compliance BLOCK"},
+    {"id": "7", "name": "Send Reply", "type": "n8n-nodes-base.httpRequest", "notes": "POST reply via platform API"},
+    {"id": "8", "name": "Update CRM + Log", "type": "n8n-nodes-base.postgres", "notes": "UPDATE fans + INSERT dm_conversations + event_log"}
+  ],
+  "connections": {
+    "1": ["2", "3"], "2": ["4"], "3": ["4"], "4_escalate": ["6"], "4_normal": ["5"],
+    "5_PASS": ["7"], "5_BLOCK": ["6"], "6": ["8"], "7": ["8"]
+  }
+}

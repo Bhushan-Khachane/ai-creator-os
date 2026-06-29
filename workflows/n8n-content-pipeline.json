@@ -1,0 +1,19 @@
+{
+  "name": "creator-os-content-pipeline",
+  "description": "Weekly content generation pipeline: Strategy → Script → Brand Review → Compliance → Human Gate → Publish",
+  "nodes": [
+    {"id": "1", "name": "Weekly Trigger", "type": "n8n-nodes-base.scheduleTrigger", "notes": "Runs every Sunday 20:00 IST"},
+    {"id": "2", "name": "Load Creator Brain", "type": "n8n-nodes-base.postgres", "notes": "SELECT * FROM creator_persona LIMIT 1"},
+    {"id": "3", "name": "Content Strategy Agent", "type": "n8n-nodes-base.httpRequest", "notes": "POST to /agents/content-strategy with persona + analytics"},
+    {"id": "4", "name": "Script Agent", "type": "n8n-nodes-base.httpRequest", "notes": "POST to /agents/script-caption for each calendar item"},
+    {"id": "5", "name": "Brand Persona Review", "type": "n8n-nodes-base.httpRequest", "notes": "POST to /agents/brand-persona for APPROVE/REWRITE/REJECT"},
+    {"id": "6", "name": "Compliance Review", "type": "n8n-nodes-base.httpRequest", "notes": "POST to /agents/compliance-risk for PASS/FLAG/BLOCK"},
+    {"id": "7", "name": "Human Approval Gate", "type": "n8n-nodes-base.wait", "notes": "Pause for Telegram approval if compliance flag or low confidence"},
+    {"id": "8", "name": "Schedule Post", "type": "n8n-nodes-base.httpRequest", "notes": "POST to /distribution with approved content package"},
+    {"id": "9", "name": "Log Event", "type": "n8n-nodes-base.postgres", "notes": "INSERT INTO event_log"}
+  ],
+  "connections": {
+    "1": ["2"], "2": ["3"], "3": ["4"], "4": ["5"], "5": ["6"],
+    "6_PASS": ["8"], "6_FLAG": ["7"], "7": ["8"], "8": ["9"]
+  }
+}
